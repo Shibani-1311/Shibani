@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Client SOW Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0ede8;
+    --border: rgba(0,0,0,0.1);
+    --text: #1a1a18;
+    --text-secondary: #6b6b67;
+    --text-muted: #9b9b97;
+    --green: #1D9E75;
+    --green-light: #EAF3DE;
+    --green-dark: #27500A;
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+    --purple-dark: #3C3489;
+    --teal-light: #E1F5EE;
+    --teal-dark: #0F6E56;
+    --gray-light: #F1EFE8;
+    --gray-dark: #5F5E5A;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --red-light: #FCEBEB;
+    --red-dark: #A32D2D;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Syne:wght@700&display=swap');
+
+  h1 { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .header-sub { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
+
+  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 500; padding: 3px 10px;
+    border-radius: 20px; letter-spacing: .03em;
+  }
+  .badge-debraj { background: var(--purple-light); color: var(--purple-dark); }
+  .badge-prachir { background: var(--teal-light); color: var(--teal-dark); }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+
+  .metric-card {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.1rem;
+    border: 0.5px solid var(--border);
+  }
+
+  .metric-label { font-size: 11px; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+  .metric-value { font-size: 26px; font-weight: 600; color: var(--text); line-height: 1; }
+  .metric-sub { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+
+  .section-title {
+    font-size: 11px; font-weight: 600; color: var(--text-secondary);
+    text-transform: uppercase; letter-spacing: .08em;
+    margin: 2rem 0 1rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 0.5px solid var(--border);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (max-width: 640px) {
+    .charts-row { grid-template-columns: 1fr; }
+    body { padding: 1rem 1rem 3rem; }
+  }
+
+  /* Feature table */
+  .table-wrap { overflow-x: auto; }
+
+  .feature-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .feature-table th {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .06em; color: var(--text-muted);
+    padding: 6px 8px; text-align: center; white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .feature-table th:first-child { text-align: left; }
+
+  .feature-table td {
+    padding: 7px 8px; text-align: center;
+    border-bottom: 0.5px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .feature-table td:first-child { text-align: left; font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .feature-table tr:last-child td { border-bottom: none; }
+  .feature-table tr:hover td { background: var(--surface2); }
+
+  .dot {
+    width: 18px; height: 18px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 600;
+  }
+  .dot-y { background: #C0DD97; color: #27500A; }
+  .dot-n { background: #E8E7E0; color: #9b9b97; }
+
+  .owner-pill {
+    font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 500;
+  }
+  .pill-debraj { background: var(--purple-light); color: var(--purple-dark); }
+  .pill-prachir { background: var(--teal-light); color: var(--teal-dark); }
+
+  .license-text { font-size: 10px; color: var(--text-secondary); white-space: nowrap; }
+  .credit-text { font-size: 10px; color: var(--text-secondary); white-space: nowrap; }
+
+  /* Adoption bars */
+  .adoption-list { display: flex; flex-direction: column; gap: 10px; }
+  .adoption-row { display: flex; align-items: center; gap: 10px; }
+  .adoption-name { font-size: 12px; font-weight: 500; width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 8px; border-radius: 4px; background: var(--green); transition: width 0.6s ease; }
+  .adoption-score { font-size: 11px; color: var(--text-secondary); width: 34px; text-align: right; flex-shrink: 0; }
+
+  /* Insight cards */
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+
+  .insight-card {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    border: 0.5px solid var(--border);
+    padding: 1rem 1.1rem;
+  }
+
+  .insight-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; margin-bottom: 10px;
+  }
+
+  .insight-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .insight-body { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+
+  .icon-warn { background: var(--amber-light); }
+  .icon-good { background: var(--green-light); }
+  .icon-info { background: var(--purple-light); }
+  .icon-alert { background: var(--red-light); }
+
+  footer {
+    margin-top: 3rem;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Client SOW Dashboard</h1>
+    <p class="header-sub">Statement of Work &amp; Feature Coverage · 15 clients</p>
+    <div class="badge-row">
+      <span class="badge badge-debraj">Debraj · 8 clients</span>
+      <span class="badge badge-prachir">Prachir · 7 clients</span>
+    </div>
+  </div>
+</div>
+
+<!-- Metric cards -->
+<div class="metrics">
+  <div class="metric-card">
+    <div class="metric-label">Total clients</div>
+    <div class="metric-value">15</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-label">SSO enabled</div>
+    <div class="metric-value">11</div>
+    <div class="metric-sub">73% of clients</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-label">HRIS integrated</div>
+    <div class="metric-value">6</div>
+    <div class="metric-sub">40% of clients</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-label">Merchandise active</div>
+    <div class="metric-value">11</div>
+    <div class="metric-sub">73% of clients</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-label">License fee set</div>
+    <div class="metric-value">9</div>
+    <div class="metric-sub">6 pending</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-label">Full adoption</div>
+    <div class="metric-value">1</div>
+    <div class="metric-sub">Weaver (10/10)</div>
+  </div>
+</div>
+
+<!-- Insights -->
+<div class="section-title">Key insights</div>
+<div class="insights-grid">
+  <div class="insight-card">
+    <div class="insight-icon icon-good">🏆</div>
+    <div class="insight-title">Top client — Weaver</div>
+    <div class="insight-body">Only client with all 10 features active. Tight 10-day credit window signals strong relationship.</div>
+  </div>
+  <div class="insight-card">
+    <div class="insight-icon icon-warn">⚠️</div>
+    <div class="insight-title">6 clients missing license fee</div>
+    <div class="insight-body">Infanion, Bare Intl., FIS Global, ICF Consulting, MCSL, and TATA PLAY need commercial terms finalized.</div>
+  </div>
+  <div class="insight-card">
+    <div class="insight-icon icon-alert">🔴</div>
+    <div class="insight-title">2 inactive clients</div>
+    <div class="insight-body">MCSL and ICF Consulting have zero features enabled — likely onboarding or at-risk accounts.</div>
+  </div>
+  <div class="insight-card">
+    <div class="insight-icon icon-info">📈</div>
+    <div class="insight-title">Upsell opportunity</div>
+    <div class="insight-body">ITC Hotels has a license fee but only 2/10 features. Strong upsell candidate for Classified, Experience &amp; more.</div>
+  </div>
+</div>
+
+<!-- Charts row -->
+<div class="charts-row">
+  <div class="card">
+    <div class="section-title" style="margin-top:0;">Feature adoption (clients)</div>
+    <div style="position:relative; height:220px;">
+      <canvas id="featureChart" role="img" aria-label="Horizontal bar chart showing feature adoption count across 15 clients">SSO:11, Merchandise:11, Gift Card:10, Experience:9, Classified:7, Birthday:7, HRIS:6, MS Teams:5, Yearbook:5, LSA:5</canvas>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-title" style="margin-top:0;">Credit period distribution</div>
+    <div style="position:relative; height:220px;">
+      <canvas id="creditChart" role="img" aria-label="Donut chart showing credit period distribution: 45 days is most common">45 Days:7, Monthly:4, 30 Days:2, 10 Days:1, Not set:1</canvas>
+    </div>
+    <div id="creditLegend" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; font-size:11px; color:#6b6b67;"></div>
+  </div>
+</div>
+
+<!-- Adoption score bars -->
+<div class="card">
+  <div class="section-title" style="margin-top:0;">Feature adoption score per client</div>
+  <div class="adoption-list" id="adoptionBars"></div>
+</div>
+
+<!-- Feature table -->
+<div class="card">
+  <div class="section-title" style="margin-top:0;">Full feature matrix</div>
+  <div class="table-wrap">
+    <table class="feature-table" id="featureTable">
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>MS Teams</th>
+          <th>Yearbook</th>
+          <th>HRIS</th>
+          <th>Bday</th>
+          <th>SSO</th>
+          <th>Merch.</th>
+          <th>Classified</th>
+          <th>Experience</th>
+          <th>Gift Card</th>
+          <th>LSA</th>
+          <th>License Fee</th>
+          <th>Credit</th>
+          <th>Owner</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<footer>
+  Generated from Client SOW data · Debraj &amp; Prachir portfolios
+</footer>
+
+<script>
+const clients = [
+  {name:"BDO Rise",      owner:"Debraj",  f:[0,0,1,0,1,1,0,1,0,1], license:"Rs. 26 PEPM",       credit:"45 Days"},
+  {name:"ITC Hotels",    owner:"Debraj",  f:[0,0,0,0,0,1,0,0,1,0], license:"Rs. 12.5 PEPM",      credit:"30 Days"},
+  {name:"Vitesco",       owner:"Debraj",  f:[0,1,0,1,1,0,0,0,0,1], license:"Rs. 25000/M",        credit:"45 Days"},
+  {name:"Addverb",       owner:"Debraj",  f:[1,0,1,0,1,1,0,1,1,1], license:"Rs. 180000 P.A.",    credit:"30 Days"},
+  {name:"White River",   owner:"Debraj",  f:[0,1,1,0,1,1,1,1,1,0], license:"Rs. 25 PEPM",        credit:"45 Days"},
+  {name:"Kapitus",       owner:"Debraj",  f:[0,0,1,1,1,1,0,1,1,0], license:"Rs. 15000/M",        credit:"45 Days"},
+  {name:"Omron",         owner:"Debraj",  f:[1,0,0,0,1,1,0,0,1,0], license:"Rs. 36000/qtr",      credit:"45 Days"},
+  {name:"Weaver",        owner:"Debraj",  f:[1,1,1,1,1,1,1,1,1,1], license:"Rs. 45000/qtr",      credit:"10 Days"},
+  {name:"TATA PLAY",     owner:"Prachir", f:[1,0,1,1,1,0,0,0,1,1], license:"Rs. 27 PEPM",        credit:"—"},
+  {name:"Infanion",      owner:"Prachir", f:[0,0,0,0,0,1,1,1,1,0], license:"—",                  credit:"Monthly"},
+  {name:"Bare Intl.",    owner:"Prachir", f:[0,0,0,0,0,1,1,1,1,0], license:"—",                  credit:"Monthly"},
+  {name:"FIS Global",    owner:"Prachir", f:[0,0,0,0,1,1,1,1,1,0], license:"—",                  credit:"—"},
+  {name:"AM Green",      owner:"Prachir", f:[1,1,0,1,1,1,0,0,1,1], license:"Rs. 16000/M",        credit:"Monthly"},
+  {name:"ICF Consulting",owner:"Prachir", f:[0,0,0,0,0,0,0,0,0,0], license:"—",                  credit:"—"},
+  {name:"MCSL",          owner:"Prachir", f:[0,0,0,0,0,0,0,0,0,0], license:"—",                  credit:"—"},
+];
+
+const fLabels = ["MS Teams","Yearbook","HRIS","Bday","SSO","Merch.","Classified","Experience","Gift Card","LSA"];
+
+// Build table
+const tbody = document.getElementById('tableBody');
+clients.forEach(c => {
+  const score = c.f.reduce((a,b)=>a+b,0);
+  const tr = document.createElement('tr');
+  let html = `<td>${c.name}</td>`;
+  c.f.forEach(v => {
+    html += `<td><div class="dot ${v?'dot-y':'dot-n'}">${v?'✓':'–'}</div></td>`;
+  });
+  html += `<td class="license-text">${c.license}</td>`;
+  html += `<td class="credit-text">${c.credit}</td>`;
+  const pc = c.owner === 'Debraj' ? 'pill-debraj' : 'pill-prachir';
+  html += `<td><span class="owner-pill ${pc}">${c.owner}</span></td>`;
+  tr.innerHTML = html;
+  tbody.appendChild(tr);
+});
+
+// Adoption bars
+const barsDiv = document.getElementById('adoptionBars');
+[...clients].sort((a,b) => b.f.reduce((s,v)=>s+v,0) - a.f.reduce((s,v)=>s+v,0)).forEach(c => {
+  const score = c.f.reduce((a,b)=>a+b,0);
+  const pct = score / 10 * 100;
+  const pc = c.owner === 'Debraj' ? 'pill-debraj' : 'pill-prachir';
+  const row = document.createElement('div');
+  row.className = 'adoption-row';
+  row.innerHTML = `
+    <span class="adoption-name" title="${c.name}">${c.name}</span>
+    <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+    <span class="adoption-score">${score}/10</span>
+    <span class="owner-pill ${pc}" style="font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500;flex-shrink:0;">${c.owner}</span>
+  `;
+  barsDiv.appendChild(row);
+});
+
+// Feature bar chart
+const fCounts = fLabels.map((_,i) => clients.reduce((s,c)=>s+c.f[i],0));
+const sorted = fLabels.map((l,i)=>({l,v:fCounts[i]})).sort((a,b)=>b.v-a.v);
+
+new Chart(document.getElementById('featureChart'), {
+  type: 'bar',
+  data: {
+    labels: sorted.map(x=>x.l),
+    datasets: [{
+      label: 'Clients',
+      data: sorted.map(x=>x.v),
+      backgroundColor: '#1D9E75',
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, max: 15, ticks: { stepSize: 3, color: '#9b9b97', font:{size:11} }, grid: { color: 'rgba(0,0,0,.06)' } },
+      x: { ticks: { color: '#9b9b97', font:{size:11} }, grid: { display: false } }
+    }
+  }
+});
+
+// Credit donut
+const creditMap = {};
+clients.forEach(c => { const k = c.credit||'—'; creditMap[k]=(creditMap[k]||0)+1; });
+const cLabels = Object.keys(creditMap);
+const cData = cLabels.map(k=>creditMap[k]);
+const cColors = ['#1D9E75','#534AB7','#E28A39','#3266ad','#E24B4A','#888'];
+
+new Chart(document.getElementById('creditChart'), {
+  type: 'doughnut',
+  data: {
+    labels: cLabels,
+    datasets: [{ data: cData, backgroundColor: cColors.slice(0,cLabels.length), borderWidth: 0 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    cutout: '62%'
+  }
+});
+
+const legend = document.getElementById('creditLegend');
+cLabels.forEach((l,i) => {
+  legend.innerHTML += `<span style="display:flex;align-items:center;gap:5px;">
+    <span style="width:10px;height:10px;border-radius:2px;background:${cColors[i]};flex-shrink:0;"></span>${l} (${creditMap[l]})
+  </span>`;
+});
+</script>
+</body>
+</html>
